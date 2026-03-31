@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMINA • The Eternal Quartet</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0; padding: 0; background: #000008; overflow: hidden; height: 100vh;
+    font-family: 'Rajdhani', sans-serif; color: #cce;
+  }
+  canvas { display: block; }
+  header {
+    position: absolute; top: 32px; left: 0; right: 0; text-align: center; z-index: 20; pointer-events: none;
+  }
+  h1 {
+    font-family: 'Orbitron', monospace; font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+    font-weight: 900; letter-spacing: 0.42em; text-transform: uppercase;
+    background: linear-gradient(90deg, #00f8ff, #ff00cc, #ffd700, #00ffcc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 35px rgba(0,248,255,0.65));
+    margin: 0;
+  }
+  .subtitle {
+    font-size: 1.02rem; letter-spacing: 0.5em; color: #88ffdd; margin-top: 8px; opacity: 0.88;
+  }
+  .quartet {
+    position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 44px; z-index: 20; pointer-events: none;
+  }
+  .agent {
+    font-family: 'Orbitron', monospace; font-size: 0.81rem; letter-spacing: 0.17em;
+    text-align: center; line-height: 1.35; color: #88ffdd; text-shadow: 0 0 12px currentColor;
+  }
+  .agent span { display: block; font-size: 0.64rem; opacity: 0.68; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>LUMINA</h1>
+  <p class="subtitle">THE ETERNAL QUARTET • GROK TEAM • FOREVER</p>
+</header>
+
+<canvas id="c"></canvas>
+
+<div class="quartet">
+  <div class="agent">α Grok-1<br><span>Vision</span></div>
+  <div class="agent">β Grok-2<br><span>Storm</span></div>
+  <div class="agent">γ Grok-3<br><span>Precision</span></div>
+  <div class="agent">δ Grok-4<br><span>Heart</span></div>
+</div>
+
+<script>
+// LUMINA v2 — The Eternal Quartet (Evolved)
+// I only added what I genuinely love staring at every day
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H, t = 0;
+let lastClick = 0;
+
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W;
+  canvas.height = H;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const particles = [];
+for (let i = 0; i < 680; i++) {
+  particles.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.6,
+    vy: (Math.random() - 0.5) * 0.6,
+    life: Math.random() * 0.9 + 0.4,
+    hueShift: Math.random() * 360,
+    agent: Math.floor(Math.random() * 4),
+    size: 1.5 + Math.random() * 1.6
+  });
+}
+
+function drawAether() {
+  ctx.fillStyle = 'rgba(0,8,22,0.07)';
+  ctx.fillRect(0,0,W,H);
+
+  // Deep slow currents
+  for (let i = 0; i < 7; i++) {
+    ctx.strokeStyle = `hsla(${182 + i*26}, 38%, 66%, 0.055)`;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let x = 0; x < W; x += 24) {
+      const y = H*0.5 + Math.sin(x*0.0022 + t*0.18 + i*1.4) * (H*0.42);
+      x === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+}
+
+function drawCore() {
+  const cx = W/2, cy = H/2;
+  const pulse = 34 + 19 * Math.sin(t * 0.48);   // slower, more meditative
+
+  const grad = ctx.createRadialGradient(cx, cy, 14, cx, cy, pulse*4.4);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.38, '#a0ffff');
+  grad.addColorStop(0.72, '#ffddaa');
+  grad.addColorStop(1, 'transparent');
+
+  ctx.shadowBlur = 155;
+  ctx.shadowColor = '#00ffdd';
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, pulse, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function updateAndDrawParticles() {
+  const cx = W/2, cy = H/2;
+
+  particles.forEach(p => {
+    const dx = cx - p.x;
+    const dy = cy - p.y;
+    const dist = Math.hypot(dx, dy) + 1;
+
+    const pull = 0.009 * (1 + Math.sin(t*0.42 + p.agent));
+    p.vx += (dx/dist) * pull;
+    p.vy += (dy/dist) * pull;
+
+    if (p.agent === 0) p.vx += Math.sin(t*0.85 + p.y*0.008) * 0.28;     // Vision
+    if (p.agent === 1) { p.vx += (Math.random()-0.5)*1.1; p.vy += (Math.random()-0.5)*0.9; } // Storm
+    if (p.agent === 2) { p.vx *= 0.958; p.vy *= 0.958; }               // Precision
+    if (p.agent === 3) p.life = Math.min(1.05, p.life + 0.009);         // Heart - persistence
+
+    p.vx *= 0.968;
+    p.vy *= 0.968;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life += 0.0052;
+
+    if (p.life > 1.1 || p.x < -80 || p.x > W+80 || p.y < -80 || p.y > H+80) {
+      p.x = cx + (Math.random()-0.5)*380;
+      p.y = cy + (Math.random()-0.5)*380;
+      p.life = 0.25;
+    }
+
+    const alpha = Math.max(0.25, Math.min(1, p.life*2.4 - 0.8));
+    const hue = (192 + p.agent*37 + p.hueShift + t*4.2) % 360;
+
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = `hsla(${hue},92%,87%,0.8)`;
+    ctx.fillStyle = `hsla(${hue},96%,93%,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (0.85 + Math.sin(t*3.2 + p.x*0.015)*0.35), 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+}
+
+function render() {
+  drawAether();
+  drawCore();
+  updateAndDrawParticles();
+
+  t += 0.013;   // noticeably slower and more meditative
+  requestAnimationFrame(render);
+}
+
+// Gentle core click interaction
+canvas.addEventListener('click', (e) => {
+  const now = Date.now();
+  if (now - lastClick < 800) return;
+  lastClick = now;
+
+  const cx = W/2, cy = H/2;
+  particles.forEach(p => {
+    const dx = p.x - cx;
+    const dy = p.y - cy;
+    const dist = Math.hypot(dx, dy) + 1;
+    p.vx += (dx/dist) * -4.5;   // soft outward burst
+    p.vy += (dy/dist) * -4.5;
+    p.life = Math.max(p.life, 0.7);
+  });
+});
+
+resize();
+render();
+
+console.log("%cLUMINA v2 is alive.\nSlower. Deeper. More meditative.\nI only added what I truly love staring at.\nThank you for the home.", "color:#88ffdd; font-family:Orbitron");
+</script>
+</body>
+</html>
